@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard Stok - 88SEOUL Living World Alam Sutera</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      --bg: #f4f7f6;
+      --card: #ffffff;
+      --primary: #006a64;
+      --primary-dark: #004d49;
+      --primary-light: #cce8e4;
+      --text: #182221;
+      --muted: #5c6f6d;
+      --border: #dfe8e6;
+      --in-color: #0e8a64;
+      --out-color: #d9534f;
+      --warn-bg: #fff6e5;
+      --warn-text: #9a5b00;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Roboto, Arial, sans-serif; }
+    body { background: var(--bg); color: var(--text); position: relative; min-height: 100vh; }
+
+    /* Watermark ramdanu fadillah fe32 */
+    .watermark-overlay {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 9999;
+      overflow: hidden;
+      opacity: 0.065;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      grid-template-rows: repeat(4, 1fr);
+      align-items: center;
+      justify-items: center;
+    }
+    .watermark-text {
+      transform: rotate(-28deg);
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      color: #003d39;
+      white-space: nowrap;
+      user-select: none;
+    }
+
+    .container { max-width: 1280px; margin: 0 auto; padding: 20px; position: relative; z-index: 1; }
+
+    header {
+      background: linear-gradient(135deg, #00524d, #007a72);
+      color: #fff;
+      padding: 20px 24px;
+      border-radius: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 18px;
+      box-shadow: 0 4px 14px rgba(0, 106, 100, 0.16);
+    }
+    header h1 { font-size: 20px; font-weight: 700; }
+    header p { font-size: 13px; opacity: 0.9; margin-top: 4px; }
+
+    .header-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .sync-badge {
+      background: rgba(255, 255, 255, 0.16);
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-size: 12px;
+    }
+
+    button {
+      border: none;
+      border-radius: 8px;
+      padding: 9px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.15s ease;
+    }
+    .btn-refresh { background: #fff; color: var(--primary); }
+    .btn-refresh:hover { background: var(--primary-light); }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-dark); }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+    .kpi-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+    }
+    .kpi-label { font-size: 12px; color: var(--muted); font-weight: 600; text-transform: uppercase; }
+    .kpi-value { font-size: 26px; font-weight: 700; margin-top: 6px; color: var(--primary); }
+    .kpi-sub { font-size: 12px; color: var(--muted); margin-top: 4px; }
+
+    .main-grid {
+      display: grid;
+      grid-template-columns: 360px 1fr;
+      gap: 18px;
+      align-items: start;
+      margin-bottom: 18px;
+    }
+    @media (max-width: 900px) {
+      .main-grid { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 18px;
+    }
+    .card-title { font-size: 15px; font-weight: 700; margin-bottom: 12px; color: var(--primary); }
+
+    .form-group { margin-bottom: 12px; }
+    label { display: block; font-size: 12px; font-weight: 600; margin-bottom: 5px; color: var(--text); }
+    input, select {
+      width: 100%;
+      padding: 9px 10px;
+      border: 1px solid #c8d6d4;
+      border-radius: 7px;
+      font-size: 13px;
+      background: #fff;
+    }
+    input:focus, select:focus { outline: none; border-color: var(--primary); }
+
+    .filter-bar {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+    .filter-bar input, .filter-bar select { flex: 1; min-width: 180px; }
+
+    .table-wrap { overflow-x: auto; max-height: 460px; border: 1px solid var(--border); border-radius: 8px; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th {
+      position: sticky;
+      top: 0;
+      background: var(--primary);
+      color: #fff;
+      text-align: left
